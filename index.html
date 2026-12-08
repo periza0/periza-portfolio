@@ -764,32 +764,6 @@
         transform: translateY(-1px);
       }
 
-      .contact-submit:disabled {
-        cursor: wait;
-        opacity: 0.7;
-      }
-
-      .contact-status {
-        min-height: 1.5em;
-        margin: -4px 0 0;
-        color: rgba(255, 246, 220, 0.88);
-        font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
-        font-size: 0.9rem;
-      }
-
-      .contact-status.is-error {
-        color: #ffb7c6;
-      }
-
-      .contact-honeypot {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-      }
-
       .project-carousel {
         position: relative;
         display: grid;
@@ -1478,12 +1452,7 @@
               Message
               <textarea name="message" placeholder="Write your message for Periza..." required></textarea>
             </label>
-            <label class="contact-honeypot" aria-hidden="true">
-              Leave this field empty
-              <input type="text" name="website" tabindex="-1" autocomplete="off">
-            </label>
             <button class="contact-submit" type="submit">Send</button>
-            <p class="contact-status" role="status" aria-live="polite"></p>
           </form>
         </div>
       </div>
@@ -1532,8 +1501,6 @@
         const carouselControls = [...document.querySelectorAll(".carousel-control")];
         const projectCounter = document.querySelector(".project-counter");
         const contactForm = document.querySelector(".contact-form");
-        const contactSubmit = contactForm.querySelector(".contact-submit");
-        const contactStatus = contactForm.querySelector(".contact-status");
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         const stars = [];
         const projectStars = [];
@@ -2089,40 +2056,14 @@
           render(performance.now());
         };
 
-        contactForm.addEventListener("submit", async (event) => {
+        contactForm.addEventListener("submit", (event) => {
           event.preventDefault();
           const formData = new FormData(contactForm);
           const email = String(formData.get("email") || "").trim();
           const message = String(formData.get("message") || "").trim();
-          const website = String(formData.get("website") || "").trim();
-          const defaultButtonText = "Send";
-
-          contactSubmit.disabled = true;
-          contactSubmit.textContent = "Sending…";
-          contactStatus.textContent = "";
-          contactStatus.classList.remove("is-error");
-
-          try {
-            const response = await fetch("/api/contact", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, message, website })
-            });
-            const result = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-              throw new Error(result.error || "Unable to send your message. Please try again later.");
-            }
-
-            contactForm.reset();
-            contactStatus.textContent = "Thanks—your message has been sent.";
-          } catch (error) {
-            contactStatus.textContent = error.message || "Unable to send your message. Please try again later.";
-            contactStatus.classList.add("is-error");
-          } finally {
-            contactSubmit.disabled = false;
-            contactSubmit.textContent = defaultButtonText;
-          }
+          const subject = encodeURIComponent("Portfolio message");
+          const body = encodeURIComponent(`From: ${email}\n\n${message}`);
+          window.location.href = `mailto:periza1275@gmail.com?subject=${subject}&body=${body}`;
         });
 
         document.querySelectorAll(".glass-nav a").forEach((link) => {
